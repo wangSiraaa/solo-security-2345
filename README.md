@@ -83,3 +83,34 @@ The suite covers: exact baseline equivalence (randomised brute force),
 shared-word survival, multi-member retention, reteach disappearance, order
 independence, reboot non-resurrection, idempotent/repeated exit, backup replay
 refusal, per-user local filtering, and seal tamper detection.
+
+## Waiting-room pseudonym layer (`hall/`)
+
+The same revocation and per-user-filter invariants drive the experience
+station's public pseudonym / call-number flow described in `HALL.md`:
+
+* `hall/catalog.py` — the word-library side.  It classifies synthetic words by
+  public usage scope (public base vs. group-published vs. group-internal
+  nicknames), reuses `Device` for exact contributor removal, applies personal
+  exclusion lists as post-filters, and emits signed, revision-chained
+  `CatalogManifest`s of candidates **and changes** for the number desk.
+* `hall/desk.py` — the number desk: valid registrations, atomic unique
+  pseudonym claims (safe under concurrent same-name choices),
+  capacity-gated public calls, HMAC tickets and three-way ticket verification
+  at release, plus the grace/re-contact policy and full call audit.
+* `hall/scenarios.py` + `hall/demo.py` — the staged sessions: two visitors
+  choosing one name at once, quota kept while a word source goes non-public,
+  candidate kept while the holder leaves, and the one-room shift change with
+  two waiting numbers.
+
+```bash
+python3 -m hall.demo                       # six verified scenes, Chinese transcript
+python3 -m unittest discover -s tests      # 82 tests incl. tests/test_hall_*.py
+python3 baseline_checks/shared.py          # shared word survives contributor exit
+python3 baseline_checks/local.py           # one user's exclusion leaves others' lists alone
+```
+
+The old submission commit is checked out in a side worktree at
+`.worktrees/old-submission` (`git worktree list`).  See `HALL.md` for the
+scheme, the redeemability/re-contact rules and the wrong-person defence
+matrix.

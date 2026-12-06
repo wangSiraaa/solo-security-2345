@@ -188,8 +188,11 @@ class RestartAndIndependence(unittest.TestCase):
         d.learn(A, ["bra ka lo"])
         blob = json.dumps(d.state)
         # The merged model and the receipt are both sealed, not plaintext.
-        self.assertNotIn("bra", blob)
-        self.assertNotIn("ka", blob)
+        # Check JSON token boundaries (a bare "ka"/"bra" can occur by chance
+        # inside random base64 ciphertext or the stored device key).
+        self.assertNotIn("bra ka lo", blob)
+        self.assertNotIn('"bra"', blob)
+        self.assertNotIn('"ka"', blob)
 
     def test_member_sentences_only_via_device_key(self):
         path = tempfile.mktemp(suffix=".json")

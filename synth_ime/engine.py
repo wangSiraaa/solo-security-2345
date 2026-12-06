@@ -451,6 +451,10 @@ class Device:
     def local_disabled(self) -> Set[str]:
         return set(self._local_list())
 
+    def local_disabled_for(self, user: Optional[str]) -> Set[str]:
+        """Return ``user``'s own disabled list without switching current user."""
+        return set(self.state["local"]["disabled"].get(user or "", []))
+
     # --------------------------------------------------------------- counts
     def _model_add(self, p: str, n: str, delta: int) -> None:
         row = self._model.setdefault(p, {})
